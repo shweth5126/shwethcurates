@@ -21,32 +21,35 @@
   --serif:"Cormorant Garamond","Times New Roman",Georgia,serif;
   --sans:"Jost","Helvetica Neue",Arial,sans-serif;
   --pad:clamp(22px,6vw,96px);
+  --bar:max(7vh,56px);
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:300 1.0625rem/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 img,video{display:block;width:100%;height:100%;object-fit:cover}
+video{background:#000}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:1px solid var(--gold);outline-offset:4px}
 
 /* Nav */
-.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;height:7vh;min-height:56px;padding:0 var(--pad);background:var(--bg)}
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;height:var(--bar);padding:0 var(--pad);background:var(--bg)}
 .brand{font:400 1.5rem var(--serif);text-decoration:none;letter-spacing:.01em}
 .nav ul{display:flex;gap:34px;list-style:none;padding:0}
 .nav a{text-decoration:none;font-size:.9375rem;color:var(--muted);transition:color .25s}
 .nav a:hover{color:var(--text)}
 
-/* Hero, letterboxed */
-.hero{position:relative;height:100svh;padding:max(7vh,56px) 0}
-.hero .shot{position:relative;height:100%;overflow:hidden}
-.hero video{position:absolute;inset:0}
-.hero .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(13,15,16,.55),rgba(13,15,16,0) 45%)}
-.hero-bar{position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:max(7vh,56px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+/* Hero: the whole 16:9 frame is always visible, never cropped */
+.hero{padding-top:var(--bar)}
+.hero .shot{position:relative;width:min(100%,calc((100svh - 2 * var(--bar)) * 16 / 9));aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#000}
+.hero video{position:absolute;inset:0;object-fit:contain}
+.hero .shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(13,15,16,.55),rgba(13,15,16,0) 45%);transition:opacity .4s}
+.hero.reel-on .shot::after,.hero.reel-on h1{opacity:0;pointer-events:none}
+.hero-bar{height:var(--bar);padding:0 var(--pad);display:flex;justify-content:space-between;align-items:center;gap:16px}
 .hero-bar span{font:italic 300 1.25rem var(--serif);color:var(--muted)}
 .hero-bar button{font-size:.9375rem;border-bottom:1px solid var(--gold);padding-bottom:2px;transition:color .25s}
 .hero-bar button:hover{color:var(--gold)}
-.hero h1{position:absolute;z-index:2;left:var(--pad);bottom:calc(max(7vh,56px) + 28px);font:300 clamp(3.25rem,11vw,10rem)/.9 var(--serif);letter-spacing:-.02em}
+.hero h1{position:absolute;z-index:2;left:clamp(16px,4%,64px);bottom:clamp(14px,6%,56px);font:300 clamp(2.4rem,9vw,9rem)/.9 var(--serif);letter-spacing:-.02em;transition:opacity .4s}
 .hero h1 em{font-weight:300;color:var(--gold)}
 
 /* Intro */
@@ -57,8 +60,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 /* Films */
 .film{padding:0 var(--pad) clamp(64px,9vw,128px)}
-.frame{position:relative;display:block;width:100%;aspect-ratio:21/9;overflow:hidden;background:#161A1B;text-align:left}
-.frame img{object-position:50% 35%;transition:transform 1.2s ease}
+.frame{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#161A1B;text-align:left}
+.frame.playing{background:#000}
+.frame.playing video{object-fit:contain}
+.frame img{transition:transform 1.2s ease}
 .has-video{cursor:pointer}
 .has-video:hover img{transform:scale(1.035)}
 .play{position:absolute;inset:0;display:none;place-items:center}
@@ -99,17 +104,9 @@ dd{font-weight:400}
 .link:hover{color:var(--gold)}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:26px var(--pad);color:var(--muted);font-size:.875rem;border-top:1px solid var(--line)}
 
-/* Lightbox */
-dialog{border:0;padding:0;background:#000;width:min(1100px,94vw);max-height:92vh;margin:auto}
-dialog::backdrop{background:rgba(0,0,0,.88)}
-dialog video,dialog iframe{width:100%;max-height:88vh;aspect-ratio:16/9;border:0;background:#000;object-fit:contain}
-.close{position:absolute;top:8px;right:8px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.65);font-size:1.4rem;line-height:1}
-
 @media (max-width:900px){
   .nav ul li:nth-child(-n+2){display:none}
   .intro,.craft{grid-template-columns:1fr;gap:24px}
-  .frame{aspect-ratio:4/3}
-  .reel .frame{aspect-ratio:9/16}
   .reels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scrollbar-width:none}
   .reel{flex:0 0 62%;scroll-snap-align:start}
   .hero-bar span{display:none}
@@ -139,14 +136,14 @@ dialog video,dialog iframe{width:100%;max-height:88vh;aspect-ratio:16/9;border:0
 <main id="top">
   <div class="hero">
     <div class="shot">
-      <video autoplay muted loop playsinline preload="metadata" poster="img/hero.jpg" aria-hidden="true">
-        <source src="video/hero-loop.mp4" type="video/mp4">
+      <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="img/hero.jpg" aria-hidden="true">
+        <source src="video/hero-1080.mp4" type="video/mp4">
       </video>
+      <h1>Shweth <em>Naik</em></h1>
     </div>
-    <h1>Shweth <em>Naik</em></h1>
     <div class="hero-bar">
       <span>Cinematographer &amp; editor, Goa</span>
-      <button data-open="showreel">Watch showreel</button>
+      <button id="showreel-btn" data-open="showreel">Watch showreel</button>
     </div>
   </div>
 
@@ -160,12 +157,28 @@ dialog video,dialog iframe{width:100%;max-height:88vh;aspect-ratio:16/9;border:0
 
   <section id="films">
     <article class="film">
+      <button class="frame" data-open="proposal" aria-label="Play The Proposal"><img src="img/w_proposal.jpg" alt="Couple holding hands on the beach at sunset" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
+      <div class="cap"><h2>The Proposal</h2><span>Couple shoot</span></div>
+    </article>
+    <article class="film">
       <button class="frame" data-open="karya" aria-label="Play Karya"><img src="img/w_karya.jpg" alt="Parents walking into the sea at sunset with their baby" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
-      <div class="cap"><h2>Karya</h2><span>Birthday film</span></div>
+      <div class="cap"><h2>Karya</h2><span>First birthday film</span></div>
+    </article>
+    <article class="film">
+      <button class="frame" data-open="anniversary" aria-label="Play Anniversary"><img src="img/w_anniversary.jpg" alt="Couple celebrating with colour smoke at night" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
+      <div class="cap"><h2>Anniversary</h2><span>Anniversary film</span></div>
+    </article>
+    <article class="film">
+      <button class="frame" data-open="bday25" aria-label="Play 25th Birthday"><img src="img/w_bday25.jpg" alt="Couple embracing at a candlelit beach birthday setup" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
+      <div class="cap"><h2>25th Birthday</h2><span>Birthday surprise</span></div>
     </article>
     <article class="film">
       <button class="frame" data-open="highlight" aria-label="Play Sanyukta &amp; Abhir"><img src="img/w_highlight.jpg" alt="Couple embracing by the sea" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
       <div class="cap"><h2>Sanyukta &amp; Abhir</h2><span>Pre-wedding film</span></div>
+    </article>
+    <article class="film">
+      <button class="frame" data-open="anniversarysong" aria-label="Play The Anniversary Song"><img src="img/w_anniversary_song.jpg" alt="Couple laughing together under a lit tent" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
+      <div class="cap"><h2>The Anniversary Song</h2><span>Anniversary moment</span></div>
     </article>
     <article class="film">
       <button class="frame" data-open="bday" aria-label="Play 5th Birthday"><img src="img/w_bday.jpg" alt="Father lifting his daughter on the beach" loading="lazy"><span class="play"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i></span></button>
@@ -239,47 +252,78 @@ dialog video,dialog iframe{width:100%;max-height:88vh;aspect-ratio:16/9;border:0
   <span>Goa, India</span>
 </footer>
 
-<dialog id="player" aria-label="Video player">
-  <button class="close" aria-label="Close video">×</button>
-  <div id="stage"></div>
-</dialog>
-
 <script>
 /* Add a video for any project: a file path (video/name.mp4) or a YouTube / Vimeo link.
-   Projects left empty show only the still image and are not clickable. */
+   Projects left empty show only the still image and are not clickable.
+   Videos play right where they sit on the page, at full resolution. */
 const VIDEOS = {
   showreel: "video/showreel.mp4",
-  karya: "video/karya.mp4", highlight: "video/highlight.mp4", bday: "video/bday.mp4",
+  proposal: "video/proposal-1080.mp4", karya: "video/karya-1080.mp4",
+  anniversary: "video/anniversary-1080.mp4", bday25: "video/bday25-1080.mp4",
+  anniversarysong: "video/anniversary-song-1080.mp4",
+  highlight: "video/highlight.mp4", bday: "video/bday.mp4",
   dahi: "video/dahi.mp4", pov: "video/pov.mp4", football: "video/football.mp4",
   deva: "video/deva.mp4", sevaco: "video/sevaco.mp4", nucleus: "video/nucleus.mp4",
   run: "video/run.mp4", berry: "video/berry.mp4", margao: "video/margao.mp4"
 };
 
-const dlg = document.getElementById("player");
-const stage = document.getElementById("stage");
-
 function embed(url){
   let m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
-  if (m) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>';
+  if (m) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'?autoplay=1&vq=hd1080&rel=0" allow="autoplay; fullscreen" allowfullscreen title="Video" style="width:100%;height:100%;border:0"></iframe>';
   m = url.match(/vimeo\.com\/(\d+)/);
-  if (m) return '<iframe src="https://player.vimeo.com/video/'+m[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>';
-  return '<video src="'+url+'" controls autoplay playsinline></video>';
+  if (m) return '<iframe src="https://player.vimeo.com/video/'+m[1]+'?autoplay=1&quality=1080p" allow="autoplay; fullscreen" allowfullscreen title="Video" style="width:100%;height:100%;border:0"></iframe>';
+  return null;
 }
 
-document.querySelectorAll("[data-open]").forEach(el => {
+/* Only one video plays at a time */
+document.addEventListener("play", e => {
+  document.querySelectorAll("video").forEach(v => {
+    if (v !== e.target && v.id !== "hero-video" && !v.paused) v.pause();
+  });
+  if (e.target.id !== "hero-video" && !heroVid.muted) heroVid.pause();
+}, true);
+
+/* Films and reels: swap the still for the real video, in place */
+document.querySelectorAll(".frame[data-open]").forEach(el => {
   const url = VIDEOS[el.dataset.open];
-  if (!url){
-    if (el.classList.contains("frame")){ el.disabled = true; el.style.cursor = "default"; }
-    else el.style.display = "none";
-    return;
-  }
+  if (!url){ el.disabled = true; el.style.cursor = "default"; return; }
   el.classList.add("has-video");
-  el.addEventListener("click", () => { stage.innerHTML = embed(url); dlg.showModal(); });
+  el.addEventListener("click", () => {
+    const box = document.createElement("div");
+    box.className = el.className + " playing";
+    const frame = embed(url);
+    if (frame){ box.innerHTML = frame; el.replaceWith(box); return; }
+    const v = document.createElement("video");
+    v.src = url; v.controls = true; v.playsInline = true; v.preload = "auto";
+    const img = el.querySelector("img"); if (img) v.poster = img.currentSrc || img.src;
+    box.appendChild(v);
+    el.replaceWith(box);
+    v.play().catch(() => {});
+  });
 });
 
-dlg.addEventListener("close", () => { stage.innerHTML = ""; });
-dlg.querySelector(".close").addEventListener("click", () => dlg.close());
-dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+/* Showreel plays inside the hero frame, with sound and controls */
+const hero = document.querySelector(".hero");
+const heroVid = document.getElementById("hero-video");
+const reelBtn = document.getElementById("showreel-btn");
+const loopSrc = heroVid.querySelector("source").src;
+function backToLoop(){
+  hero.classList.remove("reel-on");
+  heroVid.controls = false; heroVid.muted = true; heroVid.loop = true;
+  heroVid.src = loopSrc; heroVid.play().catch(() => {});
+  reelBtn.textContent = "Watch showreel";
+}
+if (!VIDEOS.showreel) reelBtn.style.display = "none";
+else reelBtn.addEventListener("click", () => {
+  if (hero.classList.contains("reel-on")) return backToLoop();
+  hero.classList.add("reel-on");
+  heroVid.loop = false; heroVid.muted = false; heroVid.controls = true;
+  heroVid.removeAttribute("aria-hidden");
+  heroVid.src = VIDEOS.showreel; heroVid.play().catch(() => {});
+  reelBtn.textContent = "Back to the loop";
+  hero.scrollIntoView({behavior: "smooth"});
+});
+heroVid.addEventListener("ended", () => { if (hero.classList.contains("reel-on")) backToLoop(); });
 </script>
 </body>
 </html>
